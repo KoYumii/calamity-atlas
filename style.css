@@ -408,3 +408,6 @@ body.detail-open .hero-orbit,body.detail-open .hero-orbit i,body.detail-open .he
 @media(max-width:1399px) and (min-width:1280px){.hero-orbit{right:225px;transform:translateY(calc(-50% + 4px)) scale(.8)}}
 @media(max-width:1279px){.hero-orbit{display:none}}
 @media(max-width:980px){.hero-orbit{display:none}}
+.cls-note{font-size:11.5px;line-height:1.65;color:#8c97aa;letter-spacing:.035em;margin:-1px 0 0 78px}
+.cls-note[hidden]{display:none}
+@media(max-width:650px){.cls-note{margin-left:0;font-size:11px;line-height:1.75}}

@@ -10,7 +10,8 @@
   var MOD_ORDER = ['CalamityMod','CalamityEntropy','CalamityOverhaul','CalValEX','CatalystMod','NoxusBoss'];
   var MOD_FILTER_ORDER = ['Terraria'].concat(MOD_ORDER);
   var CLS_ORDER = ['近战','远程','魔法','召唤','盗贼','全职业','混合'];
-  var CLS_COLOR = {'全部':'#d8a362','近战':'#e5786c','远程':'#d6b16d','魔法':'#9b8be8','召唤':'#6bc8b6','盗贼':'#c18cdb','全职业':'#e0bd85','混合':'#a8bdd0'};
+  var ACCESSORY_CLS_ORDER = ['近战','远程','魔法','召唤','盗贼','综合'];
+  var CLS_COLOR = {'全部':'#d8a362','近战':'#e5786c','远程':'#d6b16d','魔法':'#9b8be8','召唤':'#6bc8b6','盗贼':'#c18cdb','全职业':'#e0bd85','混合':'#a8bdd0','综合':'#b6c4d6'};
   var MISSING_BOSS = {'7':1,'8':1,'12':1,'16':1,'24':1,'29':1,'39':1,'45':1,'84':1};
   /* Runtime item art used when a Boss has no registered head texture, or when an event is clearer as its trigger relic. Names match in-game zh-Hans items. */
   var STAGE_CREST = {
@@ -75,7 +76,7 @@
     return SHOP_NAMES[code] || code || raw;
   }
   function itemTag(it) {
-    return it.kind === 'accessory' ? '饰品' : '武器 · ' + it.cls;
+    return it.kind === 'accessory' ? '饰品 · ' + (it.cls || '综合') : '武器 · ' + it.cls;
   }
   function iconHtml(it, cls) {
     if (it.icon) return '<img src="' + esc(it.icon) + '" alt="" loading="lazy" decoding="async">';
@@ -220,7 +221,8 @@
     return DATA.items.filter(function (it) { return state.scope === 'new' ? it.stage === state.stage : it.stage <= state.stage; });
   }
   function matchKind(it) { return state.kind === 'all' || it.kind === state.kind; }
-  function matchCls(it) { return state.cls === 'all' || (it.kind === 'weapon' && it.cls === state.cls); }
+  function clsOrderFor(kind) { return kind === 'accessory' ? ACCESSORY_CLS_ORDER : kind === 'weapon' ? CLS_ORDER : CLS_ORDER.concat(['综合']); }
+  function matchCls(it) { return state.cls === 'all' || it.cls === state.cls; }
   function renderChips() {
     var pool = scopePool();
     var kindPool = pool.filter(matchKind);
@@ -229,14 +231,14 @@
       if (!matchCls(it)) return;
       modCounts.all++; modCounts[it.mod] = (modCounts[it.mod] || 0) + 1;
     });
-    pool.forEach(function (it) { if (it.kind === 'weapon' && matchKind(it) && (state.mod === 'all' || it.mod === state.mod)) { clsCounts[it.cls] = (clsCounts[it.cls] || 0) + 1; clsCounts['全部']++; } });
+    pool.forEach(function (it) { if (matchKind(it) && (state.mod === 'all' || it.mod === state.mod)) { clsCounts[it.cls] = (clsCounts[it.cls] || 0) + 1; clsCounts['全部']++; } });
     var modHtml = '<button type="button" class="chip' + (state.mod === 'all' ? ' is-active' : '') + '" data-mod="all" style="--cc:#d8a362" aria-pressed="' + (state.mod === 'all') + '"><i class="dot"></i>全部模组<span class="chip-n">' + modCounts.all + '</span></button>';
     modHtml += MOD_FILTER_ORDER.map(function (key) {
       var count = modCounts[key] || 0;
       return '<button type="button" class="chip' + (state.mod === key ? ' is-active' : '') + (count ? '' : ' is-empty') + '" data-mod="' + key + '" style="--cc:' + mc(key) + '" aria-pressed="' + (state.mod === key) + '"><i class="dot"></i>' + esc(modLabel(key)) + '<span class="chip-n">' + count + '</span></button>';
     }).join('');
     $('modFilter').innerHTML = modHtml;
-    $('clsFilter').innerHTML = ['全部'].concat(CLS_ORDER).map(function (key) {
+    $('clsFilter').innerHTML = ['全部'].concat(clsOrderFor(state.kind)).map(function (key) {
       var count = clsCounts[key] || 0, clsVal = key === '全部' ? 'all' : key;
       return '<button type="button" class="chip' + (state.cls === clsVal ? ' is-active' : '') + (count ? '' : ' is-empty') + '" data-cls="' + esc(clsVal) + '" style="--cc:' + (CLS_COLOR[key] || '#d8a362') + '" aria-pressed="' + (state.cls === clsVal) + '">' + esc(key) + '<span class="chip-n">' + count + '</span></button>';
     }).join('');
@@ -247,7 +249,9 @@
     $('clearSearch').hidden = !q;
     $('search').closest('.search-box').classList.toggle('has-value', !!q);
     $('scopeFilter').classList.toggle('is-hidden', !!q);
-    $('clsLine').classList.toggle('is-hidden', state.kind === 'accessory');
+    $('clsLabel').textContent = state.kind === 'accessory' ? '职业适配' : state.kind === 'weapon' ? '伤害类型' : '职业 / 类型';
+    $('clsNote').hidden = state.kind === 'weapon';
+    $('clsFilter').setAttribute('aria-label', state.kind === 'accessory' ? '按饰品适配职业筛选' : '按职业或伤害类型筛选');
     Array.prototype.forEach.call($('kindFilter').querySelectorAll('button'), function (b) {
       var on = b.dataset.kind === state.kind; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -464,7 +468,7 @@
   $('railRight').addEventListener('click', function () { $('timeline').scrollBy({left: Math.round($('timeline').clientWidth * 0.72), behavior:'smooth'}); });
   $('search').addEventListener('input', function (e) { state.query = e.target.value; renderChips(); syncToolbar(); renderBrowse(); });
   $('clearSearch').addEventListener('click', function () { state.query = ''; renderChips(); syncToolbar(); renderBrowse(); $('search').focus(); });
-  $('kindFilter').addEventListener('click', function (e) { var b = e.target.closest('button[data-kind]'); if (!b) return; state.kind = b.dataset.kind; if (state.kind === 'accessory' && state.cls !== 'all') state.cls = 'all'; renderChips(); syncToolbar(); renderBrowse(); });
+  $('kindFilter').addEventListener('click', function (e) { var b = e.target.closest('button[data-kind]'); if (!b) return; state.kind = b.dataset.kind; if (state.cls !== 'all' && clsOrderFor(state.kind).indexOf(state.cls) === -1) state.cls = 'all'; renderChips(); syncToolbar(); renderBrowse(); });
   $('scopeFilter').addEventListener('click', function (e) { var b = e.target.closest('button[data-scope]'); if (!b) return; state.scope = b.dataset.scope; renderChips(); syncToolbar(); renderBrowse(); });
   $('modFilter').addEventListener('click', function (e) { var b = e.target.closest('[data-mod]'); if (!b) return; state.mod = b.dataset.mod; renderChips(); syncToolbar(); renderBrowse(); });
   $('clsFilter').addEventListener('click', function (e) { var b = e.target.closest('[data-cls]'); if (!b) return; state.cls = b.dataset.cls; renderChips(); syncToolbar(); renderBrowse(); });
