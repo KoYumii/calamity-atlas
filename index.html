@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0d12">
+  <title>灾厄解锁表 · Calamity Progression Atlas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%230b0d12%27/%3E%3Cpath d=%27M32 8 54 32 32 56 10 32Z%27 fill=%27none%27 stroke=%27%23d7a260%27 stroke-width=%273%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%278%27 fill=%27%23d7a260%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="灾厄解锁表 首页">
+    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 45 24 24 45 3 24Z"/><path d="M24 12 36 24 24 36 12 24Z"/><circle cx="24" cy="24" r="4"/></svg>
+    <span class="brand-cn">灾厄解锁表</span><span class="brand-en">CALAMITY ATLAS</span>
+  </a>
+  <nav class="topnav" aria-label="主视图">
+    <button class="nav-btn is-active" data-nav="atlas">进度图谱</button>
+    <button class="nav-btn" data-nav="pending"><span>特殊获取</span><b id="pendingNavCount">—</b></button>
+  </nav>
+  <div class="top-meta"><i></i><span>本地数据 · 离线可用</span></div>
+</header>
+<main id="top">
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-orbit" aria-hidden="true"><i></i><i></i><i></i><b>✦</b></div>
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="rule"></span>TERRARIA · CALAMITY PROGRESSION INDEX</p>
+      <h1 id="heroTitle">灾厄<span>解锁</span>表</h1>
+      <p class="hero-lead">从原版到灾厄全家桶，沿着同一条进度轴，看清每个节点<strong>刚刚变得可获取</strong>的武器与饰品。</p>
+      <div class="hero-notes"><span>只列出处，不排名强弱</span><span>掉落 · 商店 · 合成同轴</span><span>原版 + 灾厄全家桶</span></div>
+    </div>
+    <div class="hero-index" aria-label="数据概览">
+      <div class="index-plate"><span class="plate-k">PROGRESSION NODES</span><div class="plate-num" id="statStages">88</div><span class="plate-l">个进度节点</span></div>
+      <div class="index-row"><div><b id="statItems">—</b><span>武器与饰品</span></div><div><b id="statMods">6+1</b><span>扩展模组 + 原版</span></div></div>
+    </div>
+  </section>
+  <div id="atlas-view">
+  <section class="stage-dock" aria-label="Boss 进度轴">
+    <div class="dock-top">
+      <div><span class="eyebrow">PROGRESSION AXIS</span><h2>进度轴</h2></div>
+      <div class="dock-jump">
+        <button class="round-btn" id="prevStage" aria-label="上一个进度节点">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <label class="select-wrap"><span class="sr-only">跳转至进度节点</span><select id="stageSelect" aria-label="跳转至进度节点"></select><svg viewBox="0 0 24 24"><path d="M7 9l5 5 5-5"/></svg></label>
+        <button class="round-btn" id="nextStage" aria-label="下一个进度节点">
+          <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rail-shell">
+      <button class="rail-scroll left" id="railLeft" aria-label="向左滚动进度轴"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="timeline" id="timeline" role="tablist" aria-label="Boss 与事件进度"></div>
+      <button class="rail-scroll right" id="railRight" aria-label="向右滚动进度轴"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="dock-foot"><span><i class="key-dot"></i>节点下方数字 = 该阶段最早可获取的装备数</span><span>横向滚动探索全部 88 个节点</span></div>
+  </section>
+  <section class="stage-main" aria-live="polite">
+    <div class="stage-banner" id="stageBanner"></div>
+    <div class="browse-head"><div><span class="eyebrow">EQUIPMENT REGISTER</span><h2 id="browseTitle">本阶段新解锁</h2></div><span class="browse-sub" id="browseSub"></span></div>
+    <div class="toolbar">
+      <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="search" type="search" placeholder="搜索全库装备 / 中文名 / 英文 ID" autocomplete="off" spellcheck="false" aria-label="搜索全库装备"><kbd>/</kbd><button id="clearSearch" aria-label="清空搜索" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="segmented" id="kindFilter" role="group" aria-label="装备类型"><button data-kind="all" class="is-active">全部</button><button data-kind="weapon">武器</button><button data-kind="accessory">饰品</button></div>
+      <div class="segmented scope-seg" id="scopeFilter" role="group" aria-label="展示范围"><button data-scope="new" class="is-active" title="只在当前进度节点首次可获取">本阶段新增</button><button data-scope="upto" title="包含此前进度节点已可获取的装备">截至此阶段</button></div>
+    </div>
+    <div class="filter-lines">
+      <div class="filter-line"><span class="filter-label">来源模组</span><div class="chips" id="modFilter"></div></div>
+      <div class="filter-line" id="clsLine"><span class="filter-label">伤害类型</span><div class="chips" id="clsFilter"></div></div>
+    </div>
+    <div class="results-top"><span id="resultsLabel">—</span><div class="tier-legend"><span><i class="tier derived"></i>运行时推算</span><span><i class="tier estimated"></i>含人工估算</span></div></div>
+    <div class="gear-grid" id="gearGrid"></div>
+    <div class="empty-state" id="emptyState" hidden><div class="empty-sigil">◇</div><h3 id="emptyTitle">这里暂时没有符合条件的装备</h3><p id="emptyText">换个筛选条件，或者继续沿进度轴前进。</p><div><button class="ghost-btn" id="resetFilters">清除筛选</button><button class="gold-btn" id="nextAvailable">前往下一个有新增的节点 <span>→</span></button></div></div>
+  </section>
+  </div>
+  <section id="pending-view" hidden>
+    <div class="pending-head"><span class="eyebrow">SPECIAL ACCESS · NOT ON THE MAIN AXIS</span><h2>特殊获取与<span>待考</span>装备</h2><p>这些装备在运行时数据里没有一条可确定落到主线进度的常规获取链。它们不混入上面的阶段统计，单独陈列，保留原始线索。</p><div class="pending-stats" id="pendingStats"></div></div>
+    <div class="toolbar pending-toolbar"><div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pendingSearch" type="search" placeholder="在这 98 件装备里搜索" autocomplete="off" aria-label="搜索特殊与待考装备"></div><div class="segmented" id="pendingFilter"><button data-p="all" class="is-active">全部</button><button data-p="special">残酷世界限定</button><button data-p="pending">来源待考</button></div></div>
+    <div class="gear-grid" id="pendingGrid"></div>
+    <div class="empty-state" id="pendingEmpty" hidden><div class="empty-sigil">◇</div><h3>没有符合条件的条目</h3><p>换一个关键词或切回全部。</p></div>
+  </section>
+  <footer class="footer">
+    <div class="footer-brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 45 24 24 45 3 24Z"/><circle cx="24" cy="24" r="6"/></svg><div><strong>灾厄解锁表</strong><span>CALAMITY ATLAS · LOCAL SNAPSHOT</span></div></div>
+    <div class="footer-grid">
+      <div><h4>阶段怎么算的</h4><p>以灾厄本体 Wiki 进度顺序与 Boss Checklist 为轴；合成取全部材料与工作站条件的最高阶段，多种途径取最早，宝藏袋继承对应 Boss 的阶段，循环配方迭代求最早不动点。</p></div>
+      <div><h4>两种把握度</h4><p><b>运行时推算</b>：仅用本机实际加载的游戏数据。 <b>含人工估算</b>：路径中至少一环来自原版怪物出现时机、商人门槛或 Wiki 文字的人工归档。点开装备可查看具体来源。</p></div>
+      <div><h4>数据快照</h4><p id="footerVersions">—</p><p>不包含强度、DPS 或推荐评价。事件与纯外观、音乐盒、宠物类物品不进入主表。</p></div>
+    </div>
+    <div class="footer-bottom"><span>离线运行 · 无外部请求 · 无追踪</span><span>TERRARIA / tModLoader / CALAMITY UNIVERSE</span></div>
+  </footer>
+</main>
+<dialog id="detail" aria-labelledby="detailName"><button class="dialog-close" id="detailClose" aria-label="关闭详情"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="detailBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
