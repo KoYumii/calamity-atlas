@@ -12,6 +12,18 @@
   var CLS_ORDER = ['近战','远程','魔法','召唤','盗贼','全职业','混合'];
   var CLS_COLOR = {'全部':'#d8a362','近战':'#e5786c','远程':'#d6b16d','魔法':'#9b8be8','召唤':'#6bc8b6','盗贼':'#c18cdb','全职业':'#e0bd85','混合':'#a8bdd0'};
   var MISSING_BOSS = {'7':1,'8':1,'12':1,'16':1,'24':1,'29':1,'39':1,'45':1,'84':1};
+  /* Runtime item art used when a Boss has no registered head texture, or when an event is clearer as its trigger relic. Names match in-game zh-Hans items. */
+  var STAGE_CREST = {
+    7:{item:4271,name:'血泪',role:'事件信物'}, 8:{item:7432,name:'腐蚀之泪',role:'事件信物'},
+    12:{item:361,name:'哥布林战旗',role:'事件信物'}, 14:{item:3828,name:'埃特尼亚水晶',role:'事件信物'},
+    16:{item:7445,name:'畸形肿瘤',role:'召唤物徽记'}, 24:{item:602,name:'水晶雪球',role:'事件信物'},
+    26:{item:1315,name:'海盗地图',role:'事件信物'}, 29:{item:7425,name:'极寒之匙',role:'召唤物徽记'},
+    32:{item:7432,name:'腐蚀之泪',role:'事件信物'}, 39:{item:2767,name:'日耀碑牌',role:'事件信物'},
+    45:{item:1293,name:'丛林蜥蜴电池',role:'召唤物徽记'}, 46:{item:1844,name:'南瓜月勋章',role:'事件信物'},
+    49:{item:1958,name:'调皮礼物',role:'事件信物'}, 53:{item:7433,name:'火星危机遥控器',role:'事件信物'},
+    76:{item:7432,name:'腐蚀之泪',role:'事件信物'}, 84:{item:7422,name:'祭魂瓮',role:'召唤物徽记'},
+    87:{item:10366,name:'意志之种',role:'试炼信物'}
+  };
   var SHOP_NAMES = {'Clothier':'服装商','SkeletonMerchant':'骷髅商人','Wizard':'巫师','Cyborg':'机器侠','Demolitionist':'爆破专家','ArmsDealer':'军火商','Merchant':'商人','Dryad':'树妖','Bandit':'强盗','ShadySalesman':'可疑猪贩','Archmage':'大法师','PrimordialWyrmNPC':'妖龙酱','SeaKing':'海王'};
   var COND_LABELS = {'Drops at 3+ deaths to Desert Scourge within a single day.':'单日内被荒漠灾虫击败达到三次以上','Mods.Catalyst.DropCondition.Aureus':'催化剂：与星极史莱姆相关的掉落条件'};
   var TIER_FULL = {derived:'运行时推算',estimated:'含人工估算',special:'残酷世界限定',pending:'来源待考'};
@@ -120,7 +132,10 @@
   function renderTimeline() {
     $('timeline').innerHTML = DATA.stages.map(function (st) {
       var n = counts[st.id] || 0, color = st.id === 0 ? '#d8a362' : mc(st.mod);
-      var art = st.id > 0 && !MISSING_BOSS[st.id]
+      var crest = st.id > 0 ? STAGE_CREST[st.id] : null;
+      var art = crest
+        ? '<img class="crest-art" src="assets/crests/' + crest.item + '.png" alt="" draggable="false" title="' + esc(crest.role + ' · ' + crest.name) + '">'
+        : st.id > 0 && !MISSING_BOSS[st.id]
         ? '<img src="assets/bosses/' + st.id + '.png" alt="" draggable="false">'
         : '<span class="node-glyph" aria-hidden="true">' + (st.id === 0 ? '✦' : esc(String(st.name).charAt(0))) + '</span>';
       return '<button type="button" role="tab" class="node' + (n === 0 ? ' is-empty' : '') + (st.id === 0 ? ' is-start' : '') + '" data-stage="' + st.id + '" style="--mc:' + color + '" title="' + esc(st.name + ' · 新增 ' + n + ' 件') + '" aria-label="' + esc(st.name + '，最早可获取 ' + n + ' 件') + '" aria-selected="false">' +
@@ -170,8 +185,11 @@
     var derived = list.filter(function (it) { return it.status === 'derived'; }).length;
     var estimated = list.filter(function (it) { return it.status === 'estimated'; }).length;
     var color = st.id === 0 ? '#d8a362' : mc(st.mod);
+    var crest = st.id > 0 ? STAGE_CREST[st.id] : null;
     var hasIcon = st.id > 0 && !MISSING_BOSS[st.id];
-    var art = hasIcon ? '<img src="assets/bosses/' + st.id + '.png" alt="' + esc(st.name) + ' 图标">' : '<span class="glyph" aria-hidden="true">' + (st.id === 0 ? '✦' : esc(String(st.name).charAt(0))) + '</span>';
+    var art = crest
+      ? '<img class="crest-img" src="assets/crests/' + crest.item + '.png" alt="' + esc(st.name + ' · ' + crest.role + ' ' + crest.name) + '">'
+      : hasIcon ? '<img src="assets/bosses/' + st.id + '.png" alt="' + esc(st.name) + ' 图标">' : '<span class="glyph" aria-hidden="true">' + (st.id === 0 ? '✦' : esc(String(st.name).charAt(0))) + '</span>';
     var kicker = st.id === 0 ? '起点 · START' : (st.mod === 'Terraria' ? '原版 · TERRARIA' : esc(st.modLabel) + ' · ' + esc(typeLabel(st.type)));
     var mods = {};
     list.forEach(function (it) { mods[it.mod] = (mods[it.mod] || 0) + 1; });
@@ -183,8 +201,8 @@
       : (n ? '跨过「' + esc(st.name) + '」的门槛后，以下装备在这一节点首次具备获取条件。按本机运行时数据推算，不按强度排序。' : '这个节点没有新增的常规武器或饰品。它可能是事件、阶段过渡，或对应装备已被归入相邻节点、特殊获取与待考清单。');
     $('stageBanner').style.setProperty('--mc', color);
     $('stageBanner').innerHTML =
-      '<div class="stage-emblem">' + art + '</div>' +
-      '<div class="stage-info"><div class="stage-kicker"><span class="k-chip accent">NODE ' + pad(st.id) + ' / ' + pad(DATA.stages.length - 1) + '</span><span class="k-chip">' + kicker + '</span></div>' +
+      '<div class="stage-emblem' + (crest ? ' has-crest' : '') + '">' + art + '</div>' +
+      '<div class="stage-info"><div class="stage-kicker"><span class="k-chip accent">NODE ' + pad(st.id) + ' / ' + pad(DATA.stages.length - 1) + '</span><span class="k-chip">' + kicker + '</span>' + (crest ? '<span class="k-chip crest-chip" title="游戏内道具徽记">' + esc(crest.role) + ' · ' + esc(crest.name) + '</span>' : '') + '</div>' +
       '<h2 class="stage-title">' + esc(st.name) + '<span class="ordinal">NO.' + pad(st.id) + '</span></h2><p class="stage-sub">' + sub + '</p>' +
       (modHtml ? '<div class="stage-mods">' + modHtml + '</div>' : '') + '</div>' +
       '<div class="stage-stats"><div class="s-stat"><b>' + n + '</b><span>本阶段新增</span></div><div class="s-stat"><b>' + derived + '</b><span>运行时推算</span></div><div class="s-stat"><b>' + estimated + '</b><span>含人工估算</span></div></div>' +
